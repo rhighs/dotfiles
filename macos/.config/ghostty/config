@@ -1,4 +1,4 @@
-theme = light:dotfiles-light,dark:dotfiles
+theme = dotfiles
 
 command = /bin/bash --login
 font-family = JetBrainsMono Nerd Font
