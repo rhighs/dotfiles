@@ -4,7 +4,7 @@
 common/    shared everywhere: nvim, vim, tmux, alacritty theme, mise tools
 macos/     bash, alacritty, Brewfile
 linux/     bash, alacritty, packages.txt
-windows/   bash (msys2), alacritty, winget.txt, pacman.txt
+windows/   bash (msys2), powershell, alacritty, winget.txt, pacman.txt
 ```
 
 ## Setup

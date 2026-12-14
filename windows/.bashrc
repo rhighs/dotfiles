@@ -11,10 +11,10 @@ clean_path() {
 }
 
 export PNPM_HOME="$HOME/AppData/Local/pnpm"
-export PATH="$HOME/.opencode/bin:$PNPM_HOME:$PATH"
+export PATH="$HOME/AppData/Local/mise/shims:$HOME/.opencode/bin:$PNPM_HOME:$PATH"
 export PATH="$PATH:$HOME/AppData/Roaming/npm:$HOME/go/bin:$HOME/.cargo/bin:$HOME/.local/bin"
 for p in "$HOME"/AppData/Local/Microsoft/WinGet/Packages/jdx.mise_*/mise/bin; do PATH="$PATH:$p"; done
-export PATH="$PATH:/c/Program Files/Alacritty:$HOME/AppData/Local/mise/shims"
+export PATH="$PATH:/c/Program Files/Alacritty"
 clean_path; unset -f clean_path
 
 export GPG_TTY=$(tty)

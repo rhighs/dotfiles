@@ -67,15 +67,16 @@ $dotMixed = $dot -replace '\\', '/'
 
 Set-Stub "$env:APPDATA\alacritty\alacritty.toml" "[general]`nimport = [`"$dotMixed/common/.config/alacritty/theme.toml`", `"$dotMixed/windows/alacritty.toml`"]"
 Set-Stub "$HOME\.bashrc" ". `"$dotUnix/windows/.bashrc`""
+Set-Stub "$HOME\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1" ". `"$dot\windows\profile.ps1`""
+Set-Stub "$HOME\Documents\PowerShell\Microsoft.PowerShell_profile.ps1" ". `"$dot\windows\profile.ps1`""
 Set-Stub "$HOME\.tmux.conf" "source-file `"$dotUnix/common/.tmux.conf`""
 Set-Stub "$HOME\.vimrc" "source $dotMixed/common/.vimrc"
 Set-Junction "$env:LOCALAPPDATA\nvim" "$dot\common\.config\nvim"
 Set-Junction "$HOME\.config\mise" "$dot\common\.config\mise"
 
 $shims = "$env:LOCALAPPDATA\mise\shims"
-$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-if (($userPath -split ';') -notcontains $shims) {
-    [Environment]::SetEnvironmentVariable('Path', "$userPath;$shims", 'User')
-}
+$parts = @($shims) + (([Environment]::GetEnvironmentVariable('Path', 'User') -split ';') | Where-Object { $_ -and $_ -ne $shims })
+[Environment]::SetEnvironmentVariable('Path', ($parts -join ';'), 'User')
 Update-Path
 mise install
+mise reshim
