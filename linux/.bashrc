@@ -1,3 +1,4 @@
+# shellcheck shell=bash disable=SC1091
 [ -f "$HOME/.config/shell/locale.sh" ] && . "$HOME/.config/shell/locale.sh"
 
 [[ $- != *i* ]] && return
@@ -5,7 +6,7 @@
 colors() {
 	local fgc bgc vals seq0
 
-	printf "Color escapes are %s\n" '\e[${value};...;${value}m'
+	printf "Color escapes are %s\n" "\\e[\${value};...;\${value}m"
 	printf "Values 30..37 are \e[33mforeground colors\e[m\n"
 	printf "Values 40..47 are \e[43mbackground colors\e[m\n"
 	printf "Value  1 gives a  \e[1mbold-faced look\e[m\n\n"
@@ -20,8 +21,8 @@ colors() {
 
 			seq0="${vals:+\e[${vals}m}"
 			printf "  %-9s" "${seq0:-(default)}"
-			printf " ${seq0}TEXT\e[m"
-			printf " \e[${vals:+${vals+$vals;}}1mBOLD\e[m"
+			printf " %bTEXT\e[m" "${seq0}"
+			printf " \e[%s1mBOLD\e[m" "${vals:+${vals+$vals;}}"
 		done
 		echo; echo
 	done
@@ -52,9 +53,9 @@ match_lhs=""
 if ${use_color} ; then
 	if type -P dircolors >/dev/null ; then
 		if [[ -f ~/.dir_colors ]] ; then
-			eval $(dircolors -b ~/.dir_colors)
+			eval "$(dircolors -b ~/.dir_colors)"
 		elif [[ -f /etc/DIR_COLORS ]] ; then
-			eval $(dircolors -b /etc/DIR_COLORS)
+			eval "$(dircolors -b /etc/DIR_COLORS)"
 		fi
 	fi
 
@@ -113,19 +114,19 @@ postgres-stop ()
 
 ex ()
 {
-  if [ -f $1 ] ; then
-    case $1 in
-      *.tar.bz2)   tar xjf $1   ;;
-      *.tar.gz)    tar xzf $1   ;;
-      *.bz2)       bunzip2 $1   ;;
-      *.rar)       unrar x $1     ;;
-      *.gz)        gunzip $1    ;;
-      *.tar)       tar xf $1    ;;
-      *.tbz2)      tar xjf $1   ;;
-      *.tgz)       tar xzf $1   ;;
-      *.zip)       unzip $1     ;;
-      *.Z)         uncompress $1;;
-      *.7z)        7z x $1      ;;
+  if [ -f "$1" ] ; then
+    case "$1" in
+      *.tar.bz2)   tar xjf "$1"   ;;
+      *.tar.gz)    tar xzf "$1"   ;;
+      *.bz2)       bunzip2 "$1"   ;;
+      *.rar)       unrar x "$1"     ;;
+      *.gz)        gunzip "$1"    ;;
+      *.tar)       tar xf "$1"    ;;
+      *.tbz2)      tar xjf "$1"   ;;
+      *.tgz)       tar xzf "$1"   ;;
+      *.zip)       unzip "$1"     ;;
+      *.Z)         uncompress "$1";;
+      *.7z)        7z x "$1"      ;;
       *)           echo "'$1' cannot be extracted via ex()" ;;
     esac
   else
@@ -135,7 +136,7 @@ ex ()
 
 replacetabs ()
 {
-    find $1 -iname "*.${2}" -type f -exec sed -i.orig 's/\t/    /g' {} +
+    find "$1" -iname "*.${2}" -type f -exec sed -i.orig 's/\t/    /g' {} +
 }
 
 webm2mp3 ()
@@ -152,7 +153,36 @@ export NVM_DIR="$HOME/.nvm"
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 export PATH="$PATH:$HOME/.local/bin"
 
-[ -f $HOME/.scripts/scripts-entry.sh ] && source $HOME/.scripts/scripts-entry.sh
+[ -f "$HOME/.scripts/scripts-entry.sh" ] && source "$HOME/.scripts/scripts-entry.sh"
 
 command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
 command -v fzf >/dev/null 2>&1 && eval "$(fzf --bash)"
+
+alias python=python3
+alias pip=pip3
+alias claude='CLAUDE_CODE_AUTO_MODE_SERVER=0 claude --dangerously-skip-permissions'
+
+export PNPM_HOME="$HOME/.local/share/pnpm"
+case ":$PATH:" in *":$PNPM_HOME:"*) ;; *) export PATH="$PNPM_HOME:$PATH" ;; esac
+export PATH="$HOME/.opencode/bin:$HOME/.local/bin:$PATH"
+
+GPG_TTY=$(tty)
+export GPG_TTY
+export DOCKER_BUILDKIT=1
+export SUPERWIKI_WORKSPACE="$HOME/repos/superwiki"
+
+git_branch() {
+    local branch
+    [ -e .git ] || return
+    branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null) && echo " [$branch]"
+}
+
+PS1="\\[\e[0;35m\\]\u:\W\\[\e[0;37m\\]\$(git_branch) \\$\\[\e[0m\\] "
+
+pnpm() {
+  if [ "$1" = "dev" ]; then
+    NODE_OPTIONS="--max-old-space-size=1536 ${NODE_OPTIONS}" command pnpm "$@"
+  else
+    command pnpm "$@"
+  fi
+}
