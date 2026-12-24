@@ -1,6 +1,7 @@
 [tools]
 neovim = "latest"
 fzf = "latest"
+tmux = { version = "latest", os = ["linux"] }
 node = "26"
 python = "3.11"
 uv = "latest"

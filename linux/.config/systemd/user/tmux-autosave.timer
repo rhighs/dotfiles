@@ -1,0 +1,9 @@
+[Unit]
+Description=Save tmux sessions every 5 minutes
+
+[Timer]
+OnActiveSec=5min
+OnUnitInactiveSec=5min
+
+[Install]
+WantedBy=timers.target
